@@ -1,7 +1,7 @@
 // src/data/site.js  [MODIFIED: added the Shop link to navLinks]
 // Company details used across the site. Replace the placeholders before launch.
 export const site = {
-  name: 'Murphy AC',
+  name: 'DeMurphy AC',
   phone: '(555) 014-2290',
   phoneHref: 'tel:+15550142290',
   email: 'hello@murphyac.example',

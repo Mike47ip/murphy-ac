@@ -48,7 +48,7 @@ export default function RoomShowcase() {
         >
           <img
             src={roomPhoto}
-            alt="A bright living room with a wall-mounted Murphy AC air conditioner"
+            alt="A bright living room with a wall-mounted DeMurphy AC air conditioner"
             style={{ objectPosition: PHOTO_FOCUS }}
             className={`absolute inset-0 h-full w-full object-cover transition-transform duration-[9000ms] ease-out ${
               inView ? 'scale-100' : 'scale-[1.08]'
@@ -66,7 +66,7 @@ export default function RoomShowcase() {
           <div className="absolute bottom-[clamp(1.2rem,3vw,2.2rem)] left-[clamp(1.2rem,3vw,2.4rem)] z-10 max-w-[28rem] text-white max-sm:right-5 max-sm:max-w-none">
             <h3 className="mb-1.5 text-[clamp(1.6rem,3.4vw,2.6rem)]">Cool in the room, quiet in the background.</h3>
             <p className="text-[1.02rem] text-white/85">
-              This is what a finished Murphy AC install looks like: one clean unit, no visible mess.
+              This is what a finished DeMurphy AC install looks like: one clean unit, no visible mess.
             </p>
           </div>
         </div>

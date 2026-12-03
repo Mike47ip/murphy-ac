@@ -78,7 +78,7 @@ export const stats = [
 
 export const quotes = [
   { text: 'They surveyed on Monday and fitted on Thursday. The house was cool by the weekend and they left it tidier than they found it.', who: 'Marcus T.', role: 'Three-bedroom home, two split units' },
-  { text: "Our server room was running hot. Murphy AC sized the system properly and we haven't had a warning since.", who: 'Priya N.', role: 'Office manager, accountancy practice' },
+  { text: "Our server room was running hot. DeMurphy AC sized the system properly and we haven't had a warning since.", who: 'Priya N.', role: 'Office manager, accountancy practice' },
   { text: 'The annual plan means I never think about it. A reminder arrives, they come, the unit runs quietly. Nothing else to do.', who: 'Elaine R.', role: 'Annual care customer' },
 ]
 

@@ -57,7 +57,7 @@ export default function Hero() {
             ))}
           </h1>
           <p className="fade-up mt-7 max-w-[34rem] text-[1.2rem] text-white/80" style={{ '--d': '.9s' }}>
-            Murphy AC sells, installs and services air conditioning for homes and businesses. The same crew handles your
+            DeMurphy AC sells, installs and services air conditioning for homes and businesses. The same crew handles your
             survey, your install and your yearly service.
           </p>
           <div className="fade-up mt-9 flex flex-wrap gap-3.5" style={{ '--d': '1.1s' }}>
