@@ -1,3 +1,4 @@
+// src/data/site.js  [MODIFIED: added the Shop link to navLinks]
 // Company details used across the site. Replace the placeholders before launch.
 export const site = {
   name: 'Murphy AC',
@@ -9,6 +10,7 @@ export const site = {
 
 export const navLinks = [
   { to: '/services', label: 'Services' },
+  { to: '/shop', label: 'Shop' },
   { to: '/sizing', label: 'Size a system' },
   { to: '/care-plans', label: 'Care plans' },
   { to: '/contact', label: 'Contact' },
