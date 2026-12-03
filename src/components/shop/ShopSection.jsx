@@ -1,11 +1,12 @@
-// src/components/shop/ShopSection.jsx  [NEW]
-import { useEffect, useMemo, useState } from 'react'
+// src/components/shop/ShopSection.jsx  [MODIFIED: brand filter is now a BrandSelect dropdown]
+import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import SectionHead from '../ui/SectionHead.jsx'
 import Reveal from '../ui/Reveal.jsx'
 import Button from '../ui/Button.jsx'
 import ProductCard from './ProductCard.jsx'
 import CartDrawer from './CartDrawer.jsx'
+import BrandSelect from './BrandSelect.jsx'
 import Stepper from './Stepper.jsx'
 import useCart from './useCart.js'
 import { brands, formatPrice, products, services } from '../../data/shop.js'
@@ -55,7 +56,6 @@ export default function ShopSection() {
   const [open, setOpen] = useState(false)
   const [bump, setBump] = useState(false)
 
-  const brandOptions = useMemo(() => [{ id: 'all', label: 'All brands' }, ...brands.map((b) => ({ id: b, label: b }))], [])
   const visible = products.filter((p) => (brand === 'all' || p.brand === brand) && (size === 'all' || p.hp === size))
 
   // Make the floating cart button pop whenever the item count changes.
@@ -93,7 +93,7 @@ export default function ShopSection() {
         {/* ---------- units ---------- */}
         <div className="mb-10 flex flex-wrap items-center justify-between gap-4">
           <div className="flex flex-wrap gap-3">
-            <Segmented label="Brand" options={brandOptions} value={brand} onChange={setBrand} />
+            <BrandSelect brands={brands.map((b) => b.name)} value={brand} onChange={setBrand} />
             <Segmented label="Size" options={SIZES} value={size} onChange={setSize} />
           </div>
           <p className="text-[.95rem] text-muted">

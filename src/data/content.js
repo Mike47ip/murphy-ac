@@ -1,3 +1,4 @@
+// src/data/content.js  [MODIFIED: plan prices changed from $ to GH₵]
 export const marqueeWords = [
   'Wall split systems',
   'Multi-room',
@@ -40,7 +41,7 @@ export const steps = [
 export const plans = [
   {
     name: 'One-off service',
-    price: '$129',
+    price: 'GH₵250',
     period: '',
     blurb: "For a unit that's due a clean.",
     features: ['Filter and coil clean', 'Safety and performance check', 'Written report'],
@@ -49,7 +50,7 @@ export const plans = [
   },
   {
     name: 'Annual care',
-    price: '$199',
+    price: 'GH₵400',
     period: '/ year',
     blurb: 'One full service, every year, handled for you.',
     features: ['Everything in the one-off service', 'We remind you and book the visit', '10% off any repair', 'Priority booking in summer'],
@@ -59,7 +60,7 @@ export const plans = [
   },
   {
     name: 'Priority cover',
-    price: '$349',
+    price: 'GH₵700',
     period: '/ year',
     blurb: "For businesses and anyone who can't be without cooling.",
     features: ['Two services a year', 'Same-day emergency call-out', 'No call-out fee', '20% off parts'],

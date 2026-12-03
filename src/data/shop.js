@@ -1,74 +1,58 @@
-// src/data/shop.js  [NEW]
+// src/data/shop.js  [MODIFIED: 9 brands, GH₵ currency, products now generated from the brands list]
 // Shop catalogue. Prices, specs and copy are PLACEHOLDERS: match them to your real stock before launch.
-// Set CURRENCY to your own ISO code, e.g. 'NGN', 'GBP', 'EUR'.
-export const CURRENCY = 'USD'
+export const CURRENCY = 'GHS'
 
 export const formatPrice = (n) =>
-  new Intl.NumberFormat('en', { style: 'currency', currency: CURRENCY, maximumFractionDigits: 0 }).format(n)
+  new Intl.NumberFormat('en-GH', { style: 'currency', currency: CURRENCY, maximumFractionDigits: 0 }).format(n)
 
-export const brands = ['NASCO', 'Midea']
-
-// To use a real product photo, import it and set `image`, e.g.
-//   import nasco15 from '../assets/images/nasco-15hp.png'   ...   image: nasco15
-// With `image: null` the card draws an illustrated unit instead.
-export const products = [
-  {
-    id: 'nasco-15',
-    brand: 'NASCO',
-    name: 'NASCO 1.5 HP Split Unit',
-    hp: 1.5,
-    kw: 3.5,
-    btu: 12000,
-    price: 449,
-    accent: '#E0623F',
-    image: null,
-    features: ['About 3.5 kW (12,000 BTU/h) cooling', 'Wall-mounted split with remote', 'Rooms up to about 28 m²'],
-  },
-  {
-    id: 'nasco-25',
-    brand: 'NASCO',
-    name: 'NASCO 2.5 HP Split Unit',
-    hp: 2.5,
-    kw: 7,
-    btu: 24000,
-    price: 749,
-    accent: '#E0623F',
-    image: null,
-    features: ['About 7 kW (24,000 BTU/h) cooling', 'Wall-mounted split with remote', 'Rooms up to about 55 m²'],
-  },
-  {
-    id: 'midea-15',
-    brand: 'Midea',
-    name: 'Midea 1.5 HP Split Unit',
-    hp: 1.5,
-    kw: 3.5,
-    btu: 12000,
-    price: 529,
-    accent: '#1F78C8',
-    image: null,
-    features: ['About 3.5 kW (12,000 BTU/h) cooling', 'Wall-mounted split with remote', 'Rooms up to about 28 m²'],
-  },
-  {
-    id: 'midea-25',
-    brand: 'Midea',
-    name: 'Midea 2.5 HP Split Unit',
-    hp: 2.5,
-    kw: 7,
-    btu: 24000,
-    price: 869,
-    accent: '#1F78C8',
-    image: null,
-    features: ['About 7 kW (24,000 BTU/h) cooling', 'Wall-mounted split with remote', 'Rooms up to about 55 m²'],
-  },
+// One row per brand. `accent` tints the product illustration; p15 / p25 are the 1.5 HP and 2.5 HP prices in GH₵.
+// To use a real photo for a brand, add e.g. `image15: nasco15Photo` and pass it through in `makeProducts` below.
+export const brands = [
+  { name: 'Nasco', accent: '#E0623F', p15: 3400, p25: 5800 },
+  { name: 'Midea', accent: '#1F78C8', p15: 3900, p25: 6500 },
+  { name: 'Hisense', accent: '#12A58B', p15: 4000, p25: 6700 },
+  { name: 'LG', accent: '#C2185B', p15: 5200, p25: 8900 },
+  { name: 'Samsung', accent: '#2A4FA8', p15: 5000, p25: 8600 },
+  { name: 'Haier', accent: '#2E9E4F', p15: 3900, p25: 6500 },
+  { name: 'Gree', accent: '#D4891A', p15: 3800, p25: 6400 },
+  { name: 'TCL', accent: '#D83A3A', p15: 3600, p25: 6100 },
+  { name: 'Sharp', accent: '#7A4FD0', p15: 4300, p25: 7200 },
 ]
+
+const SIZES = {
+  1.5: { key: 'p15', id: '15', kw: 3.5, btu: 12000, room: 'about 28 m²' },
+  2.5: { key: 'p25', id: '25', kw: 7, btu: 24000, room: 'about 55 m²' },
+}
+
+const makeProducts = () =>
+  brands.flatMap((b) =>
+    Object.entries(SIZES).map(([hp, s]) => ({
+      id: `${b.name.toLowerCase()}-${s.id}`,
+      brand: b.name,
+      name: `${b.name} ${hp} HP Split Unit`,
+      hp: Number(hp),
+      kw: s.kw,
+      btu: s.btu,
+      price: b[s.key],
+      accent: b.accent,
+      image: null,
+      features: [
+        `About ${s.kw} kW (${s.btu.toLocaleString()} BTU/h) cooling`,
+        'Wall-mounted split with remote',
+        `Rooms up to ${s.room}`,
+      ],
+    })),
+  )
+
+export const products = makeProducts()
 
 // `kind` is used by the cart: 'install' powers the "you have units but no installation" nudge.
 export const services = [
-  { id: 'install', kind: 'install', name: 'Standard installation', blurb: 'Fitting, bracket, up to 3 m of pipe, pressure test and handover.', price: 120, unit: 'per unit' },
-  { id: 'pipe', kind: 'extra', name: 'Extra pipework', blurb: 'Copper pipe and insulation beyond the first 3 m.', price: 18, unit: 'per metre' },
-  { id: 'bracket', kind: 'extra', name: 'Outdoor unit bracket', blurb: 'Wall bracket for the outdoor unit.', price: 35, unit: 'each' },
-  { id: 'service', kind: 'care', name: 'One-off service', blurb: 'Filter and coil clean, safety check and written report.', price: 129, unit: 'per unit' },
-  { id: 'annual', kind: 'care', name: 'Annual care plan', blurb: 'A full service every year, reminders and 10% off repairs.', price: 199, unit: 'per unit / year' },
+  { id: 'install', kind: 'install', name: 'Standard installation', blurb: 'Fitting, bracket, up to 3 m of pipe, pressure test and handover.', price: 500, unit: 'per unit' },
+  { id: 'pipe', kind: 'extra', name: 'Extra pipework', blurb: 'Copper pipe and insulation beyond the first 3 m.', price: 90, unit: 'per metre' },
+  { id: 'bracket', kind: 'extra', name: 'Outdoor unit bracket', blurb: 'Wall bracket for the outdoor unit.', price: 180, unit: 'each' },
+  { id: 'service', kind: 'care', name: 'One-off service', blurb: 'Filter and coil clean, safety check and written report.', price: 250, unit: 'per unit' },
+  { id: 'annual', kind: 'care', name: 'Annual care plan', blurb: 'A full service every year, reminders and 10% off repairs.', price: 400, unit: 'per unit / year' },
 ]
 
 export const catalog = Object.fromEntries([...products, ...services].map((x) => [x.id, x]))
