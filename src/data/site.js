@@ -2,7 +2,7 @@
 // Company details used across the site. Replace the placeholders before launch.
 export const site = {
   name: 'DeMurphy AC',
-  phone: '(555) 014-2290',
+  phone: '024 037 6615',
   phoneHref: 'tel:+15550142290',
   email: 'hello@murphyac.example',
   hours: 'Mon to Sat, 7am to 7pm. Emergency line 24/7 for care plan customers.',

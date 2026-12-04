@@ -1,3 +1,4 @@
+// src/components/layout/Navbar.jsx  [MODIFIED: no wrapping, tighter mobile spacing, Free quote moves into the menu on very small screens]
 import { useEffect, useState } from 'react'
 import { NavLink, useLocation } from 'react-router-dom'
 import Logo from '../ui/Logo.jsx'
@@ -29,7 +30,7 @@ export default function Navbar() {
           : 'text-white'
       }`}
     >
-      <div className="wrap flex h-[72px] items-center justify-between">
+      <div className="wrap flex h-[72px] items-center justify-between gap-3">
         <Logo />
 
         <nav aria-label="Main" className="hidden gap-8 md:flex">
@@ -55,13 +56,13 @@ export default function Navbar() {
           ))}
         </nav>
 
-        <div className="flex items-center gap-4">
+        <div className="flex shrink-0 items-center gap-2 sm:gap-4">
           <a href={site.phoneHref} className="hidden text-[.98rem] font-semibold lg:block">
             {site.phone}
           </a>
           <Button
             to="/contact"
-            className={`!px-5 !py-2.5 text-[.95rem] ${solid ? '!bg-ink !text-bg !shadow-none' : ''}`}
+            className={`shrink-0 whitespace-nowrap !px-4 !py-2 text-[.875rem] max-[359px]:hidden sm:!px-5 sm:!py-2.5 sm:text-[.95rem] ${solid ? '!bg-ink !text-bg !shadow-none' : ''}`}
           >
             Free quote
           </Button>
@@ -70,7 +71,7 @@ export default function Navbar() {
             aria-label={open ? 'Close menu' : 'Open menu'}
             aria-expanded={open}
             onClick={() => setOpen((v) => !v)}
-            className="grid h-10 w-10 place-items-center rounded-full md:hidden"
+            className="grid h-10 w-10 shrink-0 place-items-center rounded-full md:hidden"
           >
             <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
               {open ? <path d="M6 6l12 12M18 6L6 18" /> : <path d="M4 8h16M4 16h16" />}
@@ -95,6 +96,9 @@ export default function Navbar() {
           <a href={site.phoneHref} className="px-3 py-3 font-semibold">
             Call {site.phone}
           </a>
+          <Button to="/contact" className="mt-2 whitespace-nowrap min-[360px]:hidden">
+            Free quote
+          </Button>
         </nav>
       )}
     </header>

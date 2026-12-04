@@ -1,7 +1,8 @@
+// src/components/ui/Logo.jsx  [MODIFIED: no text wrapping, smaller logo on phones]
 import { Link } from 'react-router-dom'
 import { site } from '../../data/site.js'
 
-export function LogoMark({ className = 'h-8 w-8' }) {
+export function LogoMark({ className = 'h-7 w-7 sm:h-8 sm:w-8' }) {
   return (
     <svg viewBox="0 0 32 32" fill="none" aria-hidden="true" className={className}>
       <circle cx="16" cy="16" r="15" stroke="currentColor" strokeWidth="2" />
@@ -17,7 +18,7 @@ export default function Logo({ className = '' }) {
     <Link
       to="/"
       aria-label={`${site.name} home`}
-      className={`flex items-center gap-2.5 font-display text-[1.3rem] font-extrabold tracking-tight ${className}`}
+      className={`flex shrink-0 items-center gap-2 whitespace-nowrap font-display text-[1.1rem] font-extrabold tracking-tight sm:gap-2.5 sm:text-[1.3rem] ${className}`}
     >
       <LogoMark />
       {site.name}
