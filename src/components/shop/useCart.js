@@ -1,14 +1,14 @@
-// src/components/shop/useCart.js  [NEW]
+// src/components/shop/useCart.js  [MODIFIED: storage key is now exported as CART_KEY]
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { catalog, products } from '../../data/shop.js'
 
-const KEY = 'murphy-cart-v1'
+export const CART_KEY = 'murphy-cart-v1'
 const MAX = 99
 
 // Cart shape: { [catalogId]: quantity }, shared by AC units and services.
 function load() {
   try {
-    const parsed = JSON.parse(localStorage.getItem(KEY) || '{}')
+    const parsed = JSON.parse(localStorage.getItem(CART_KEY) || '{}')
     return Object.fromEntries(
       Object.entries(parsed).filter(([id, q]) => catalog[id] && Number.isInteger(q) && q > 0 && q <= MAX),
     )
@@ -22,7 +22,7 @@ export default function useCart() {
 
   useEffect(() => {
     try {
-      localStorage.setItem(KEY, JSON.stringify(items))
+      localStorage.setItem(CART_KEY, JSON.stringify(items))
     } catch {
       /* storage unavailable: cart still works for this visit */
     }

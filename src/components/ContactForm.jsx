@@ -1,15 +1,18 @@
+// src/components/ContactForm.jsx  [MODIFIED: posts enquiries and shop orders to Formspree, honeypot, clears cart after an order]
 import { useState } from 'react'
 import { useLocation } from 'react-router-dom'
 import Button from './ui/Button.jsx'
 import Reveal from './ui/Reveal.jsx'
 import { serviceOptions } from '../data/content.js'
+import { CART_KEY } from './shop/useCart.js'
 
 const fieldCls =
   'w-full rounded-2xl border-[1.5px] border-line bg-surface px-4 py-3 transition focus:border-cyan-deep focus:outline-none focus:ring-4 focus:ring-cyan/35'
 
 /**
- * Optional prefill via router state, e.g. navigate('/contact', { state: { service, message } }).
- * Set VITE_FORM_ENDPOINT in .env to POST submissions to Formspree, Getform or your own API.
+ * Prefill via router state: navigate('/contact', { state: { service, message, order } }).
+ * Submissions (enquiries and shop orders) are POSTed to Formspree. Set VITE_FORM_ENDPOINT to your form URL,
+ * e.g. https://formspree.io/f/xxxxxxxx, in .env locally and in your hosting dashboard (Vercel) for production.
  */
 export default function ContactForm() {
   const { state } = useLocation()
@@ -19,6 +22,7 @@ export default function ContactForm() {
     email: '',
     service: state?.service ?? serviceOptions[0],
     message: state?.message ?? '',
+    _gotcha: '', // honeypot: real visitors never see or fill this
   })
   const [error, setError] = useState('')
   const [status, setStatus] = useState('idle') // idle | sending | sent
@@ -33,16 +37,31 @@ export default function ContactForm() {
     setStatus('sending')
     try {
       const endpoint = import.meta.env.VITE_FORM_ENDPOINT
-      if (endpoint) {
-        const res = await fetch(endpoint, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-          body: JSON.stringify(values),
-        })
-        if (!res.ok) throw new Error('Request failed')
+      if (!endpoint) throw new Error('VITE_FORM_ENDPOINT is not set, so nothing was sent.')
+      const order = state?.order
+      const res = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({
+          // "subject" becomes the email subject line in Formspree; the "email" field becomes Reply-To.
+          subject: order
+            ? `New order request: ${order.total} from ${values.name}`
+            : `New enquiry from ${values.name} (${values.service})`,
+          ...values,
+          ...(order && { order_items: order.lines.join('\n'), order_total: order.total }),
+        }),
+      })
+      if (!res.ok) throw new Error(`Formspree answered ${res.status}`)
+      if (order) {
+        try {
+          localStorage.removeItem(CART_KEY) // order sent: empty the saved cart
+        } catch {
+          /* ignore */
+        }
       }
       setStatus('sent')
-    } catch {
+    } catch (err) {
+      console.error(err)
       setStatus('idle')
       setError("That didn't send. Check your connection and try again, or call us.")
     }
@@ -61,6 +80,16 @@ export default function ContactForm() {
         </div>
       ) : (
         <form onSubmit={submit} noValidate className="grid gap-4">
+          <input
+            type="text"
+            name="_gotcha"
+            value={values._gotcha}
+            onChange={set('_gotcha')}
+            tabIndex={-1}
+            autoComplete="off"
+            aria-hidden="true"
+            className="hidden"
+          />
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
               <label htmlFor="name" className="mb-1.5 block text-[.95rem] font-semibold">Name</label>

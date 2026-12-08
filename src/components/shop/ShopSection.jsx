@@ -1,4 +1,4 @@
-// src/components/shop/ShopSection.jsx  [MODIFIED: brand filter is now a BrandSelect dropdown]
+// src/components/shop/ShopSection.jsx  [MODIFIED: checkout now passes a structured order to the contact form]
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import SectionHead from '../ui/SectionHead.jsx'
@@ -82,6 +82,8 @@ export default function ShopSection() {
       state: {
         service,
         message: `Order request:\n${lines.join('\n')}\nEstimated total: ${formatPrice(cart.subtotal)}`,
+        // Sent to Formspree as separate fields so the admin's email is easy to read.
+        order: { lines: lines.map((l) => l.replace(/^- /, '')), total: formatPrice(cart.subtotal) },
       },
     })
     setOpen(false)
