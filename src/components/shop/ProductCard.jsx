@@ -1,10 +1,10 @@
-// src/components/shop/ProductCard.jsx  [NEW]
+// src/components/shop/ProductCard.jsx  [MODIFIED: shows the unit type under the name, HP shown as 1.5 / 2.0]
 import Reveal from '../ui/Reveal.jsx'
 import Button from '../ui/Button.jsx'
 import CheckIcon from '../ui/CheckIcon.jsx'
 import Stepper from './Stepper.jsx'
 import ProductArt from './ProductArt.jsx'
-import { formatPrice } from '../../data/shop.js'
+import { formatPrice, hpLabel } from '../../data/shop.js'
 
 export default function ProductCard({ product, qty, onAdd, onSetQty, delay = 0 }) {
   return (
@@ -18,7 +18,7 @@ export default function ProductCard({ product, qty, onAdd, onSetQty, delay = 0 }
           {product.brand}
         </span>
         <span className="absolute right-4 top-4 z-10 rounded-full bg-cyan px-3 py-1 text-[.8rem] font-semibold text-navy">
-          {product.hp} HP
+          {hpLabel(product.hp)} HP
         </span>
         <div className="h-full w-full transition-transform duration-500 group-hover:scale-[1.04]">
           <ProductArt product={product} />
@@ -27,6 +27,7 @@ export default function ProductCard({ product, qty, onAdd, onSetQty, delay = 0 }
 
       <div className="flex flex-1 flex-col p-6">
         <h3 className="text-[1.35rem] leading-tight">{product.name}</h3>
+        <p className="mt-1 text-[.9rem] font-semibold text-cyan-deep">{product.typeLabel}</p>
         <ul className="mt-4 grid gap-2 text-[.95rem] text-muted">
           {product.features.map((f) => (
             <li key={f} className="flex items-start gap-2">

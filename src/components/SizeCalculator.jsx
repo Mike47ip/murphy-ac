@@ -1,9 +1,11 @@
+// src/components/SizeCalculator.jsx  [MODIFIED: recommends HP sizes you sell (1.5, 2.0, 2.5, 3.5, 5.0) and links to the shop]
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import SectionHead from './ui/SectionHead.jsx'
 import Reveal from './ui/Reveal.jsx'
 import Button from './ui/Button.jsx'
-import { standardSizes, sunOptions } from '../data/content.js'
+import { sunOptions } from '../data/content.js'
+import { calcSizes, hpLabel } from '../data/shop.js'
 import { lerp } from '../lib/climate.js'
 
 const fillPct = (v, min, max) => `${((v - min) / (max - min)) * 100}%`
@@ -26,34 +28,32 @@ export default function SizeCalculator({ withHead = true }) {
   const pick = useMemo(() => {
     const factor = sunOptions.find((s) => s.id === sun).factor
     const need = area * 0.12 * factor + Math.max(0, people - 2) * 0.15 + (busy ? 0.6 : 0)
-    return standardSizes.find((s) => s >= need) ?? standardSizes[standardSizes.length - 1]
+    return calcSizes.find((s) => s.kw >= need) ?? calcSizes[calcSizes.length - 1]
   }, [area, people, sun, busy])
 
   // Tween the big number to the new size.
-  const [shown, setShown] = useState(pick)
-  const shownRef = useRef(pick)
+  const [shown, setShown] = useState(pick.hp)
+  const shownRef = useRef(pick.hp)
   useEffect(() => {
     const from = shownRef.current
     const t0 = performance.now()
     let raf
     const step = (now) => {
       const k = Math.min(1, (now - t0) / 500)
-      const v = lerp(from, pick, 1 - Math.pow(1 - k, 3))
+      const v = lerp(from, pick.hp, 1 - Math.pow(1 - k, 3))
       shownRef.current = v
       setShown(v)
       if (k < 1) raf = requestAnimationFrame(step)
     }
     raf = requestAnimationFrame(step)
     return () => cancelAnimationFrame(raf)
-  }, [pick])
-
-  const btu = (Math.round((pick * 3412) / 100) * 100).toLocaleString()
+  }, [pick.hp])
 
   const requestQuote = () =>
     navigate('/contact', {
       state: {
         service: 'New installation',
-        message: `Room about ${area} m², ${people} people. Estimated size: ${pick} kW.`,
+        message: `Room about ${area} m², ${people} people. Estimated size: ${hpLabel(pick.hp)} HP (${pick.kw} kW).`,
       },
     })
 
@@ -146,31 +146,40 @@ export default function SizeCalculator({ withHead = true }) {
             <div className="relative">
               <div className="font-display text-[clamp(5rem,12vw,8rem)] font-extrabold leading-[.9] tracking-[-0.05em]">
                 {shown.toFixed(1)}
-                <small className="ml-1 text-[.32em] font-semibold text-cyan">kW</small>
+                <small className="ml-1 text-[.32em] font-semibold text-cyan">HP</small>
               </div>
-              <p className="mt-3 text-[1.1rem] text-panel-muted">About {btu} BTU/h of cooling</p>
+              <p className="mt-3 text-[1.1rem] text-panel-muted">About {pick.kw} kW ({pick.btu.toLocaleString()} BTU/h) of cooling</p>
             </div>
             <div className="relative">
               <p className="mb-3.5 text-panel-muted" aria-live="polite">{areaNote(area)}</p>
               <div className="flex flex-wrap gap-2" aria-hidden="true">
-                {standardSizes.map((s) => (
+                {calcSizes.map((s) => (
                   <span
-                    key={s}
+                    key={s.hp}
                     className={`rounded-full border px-3.5 py-1.5 text-[.92rem] transition-all duration-500 ${
-                      s === pick
+                      s.hp === pick.hp
                         ? '-translate-y-1 scale-[1.08] border-cyan bg-cyan font-semibold text-navy'
                         : 'border-white/20 text-panel-muted'
                     }`}
                   >
-                    {s} kW
+                    {hpLabel(s.hp)} HP
                   </span>
                 ))}
               </div>
             </div>
             <div className="relative">
-              <Button type="button" onClick={requestQuote}>
-                Get a quote for this size
-              </Button>
+              <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
+                <Button type="button" onClick={requestQuote}>
+                  Get a quote for this size
+                </Button>
+                <button
+                  type="button"
+                  onClick={() => navigate('/shop', { state: { hp: pick.hp } })}
+                  className="font-semibold text-cyan underline underline-offset-4 hover:text-white"
+                >
+                  See {hpLabel(pick.hp)} HP units
+                </button>
+              </div>
               <p className="mt-3.5 text-[.88rem] opacity-80">
                 An estimate only. Insulation, glazing and ceiling height all change the answer, which is why we survey first.
               </p>

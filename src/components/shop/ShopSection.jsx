@@ -1,42 +1,19 @@
-// src/components/shop/ShopSection.jsx  [MODIFIED: checkout now passes a structured order to the contact form]
+// src/components/shop/ShopSection.jsx  [MODIFIED: brand / size / type dropdowns, reads the size from the calculator]
 import { useEffect, useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import SectionHead from '../ui/SectionHead.jsx'
 import Reveal from '../ui/Reveal.jsx'
 import Button from '../ui/Button.jsx'
 import ProductCard from './ProductCard.jsx'
 import CartDrawer from './CartDrawer.jsx'
-import BrandSelect from './BrandSelect.jsx'
+import FilterSelect from './FilterSelect.jsx'
 import Stepper from './Stepper.jsx'
 import useCart from './useCart.js'
-import { brands, formatPrice, products, services } from '../../data/shop.js'
+import { brands, formatPrice, hpLabel, products, services, sizes, types } from '../../data/shop.js'
 
-const SIZES = [
-  { id: 'all', label: 'Any size' },
-  { id: 1.5, label: '1.5 HP' },
-  { id: 2.5, label: '2.5 HP' },
-]
-
-function Segmented({ label, options, value, onChange }) {
-  return (
-    <div role="radiogroup" aria-label={label} className="inline-flex gap-1 rounded-full border border-line bg-surface p-1">
-      {options.map((o) => (
-        <button
-          key={o.id}
-          type="button"
-          role="radio"
-          aria-checked={value === o.id}
-          onClick={() => onChange(o.id)}
-          className={`rounded-full px-4 py-2 text-[.95rem] font-medium transition-colors ${
-            value === o.id ? 'bg-ink text-bg' : 'hover:bg-line'
-          }`}
-        >
-          {o.label}
-        </button>
-      ))}
-    </div>
-  )
-}
+const BRAND_OPTIONS = [{ value: 'all', label: `All brands (${brands.length})` }, ...brands.map((b) => ({ value: b.name, label: b.name }))]
+const SIZE_OPTIONS = [{ value: 'all', label: 'Any size' }, ...sizes.map((hp) => ({ value: String(hp), label: `${hpLabel(hp)} HP` }))]
+const TYPE_OPTIONS = [{ value: 'all', label: 'All types' }, ...types.map((t) => ({ value: t.id, label: t.label }))]
 
 function CartIcon() {
   return (
@@ -50,13 +27,23 @@ function CartIcon() {
 
 export default function ShopSection() {
   const navigate = useNavigate()
+  const { state } = useLocation()
   const cart = useCart()
   const [brand, setBrand] = useState('all')
-  const [size, setSize] = useState('all')
+  const [size, setSize] = useState(state?.hp ? String(state.hp) : 'all') // the size calculator can deep-link here
+  const [type, setType] = useState('all')
   const [open, setOpen] = useState(false)
   const [bump, setBump] = useState(false)
 
-  const visible = products.filter((p) => (brand === 'all' || p.brand === brand) && (size === 'all' || p.hp === size))
+  const visible = products.filter(
+    (p) => (brand === 'all' || p.brand === brand) && (size === 'all' || String(p.hp) === size) && (type === 'all' || p.type === type),
+  )
+  const filtered = brand !== 'all' || size !== 'all' || type !== 'all'
+  const clearFilters = () => {
+    setBrand('all')
+    setSize('all')
+    setType('all')
+  }
 
   // Make the floating cart button pop whenever the item count changes.
   useEffect(() => {
@@ -75,7 +62,7 @@ export default function ShopSection() {
         ? 'Buy a system only'
         : q.annual
           ? 'Annual care plan'
-          : q.service
+          : q.service || q['service-gas']
             ? 'One-off service'
             : 'New installation'
     navigate('/contact', {
@@ -93,23 +80,32 @@ export default function ShopSection() {
     <section className="section-pad">
       <div className="wrap">
         {/* ---------- units ---------- */}
-        <div className="mb-10 flex flex-wrap items-center justify-between gap-4">
-          <div className="flex flex-wrap gap-3">
-            <BrandSelect brands={brands.map((b) => b.name)} value={brand} onChange={setBrand} />
-            <Segmented label="Size" options={SIZES} value={size} onChange={setSize} />
-          </div>
-          <p className="text-[.95rem] text-muted">
+        <div className="mb-3 flex flex-wrap items-center gap-3">
+          <FilterSelect id="filter-brand" label="Brand" value={brand} onChange={setBrand} options={BRAND_OPTIONS} />
+          <FilterSelect id="filter-size" label="Size" value={size} onChange={setSize} options={SIZE_OPTIONS} />
+          <FilterSelect id="filter-type" label="Type" value={type} onChange={setType} options={TYPE_OPTIONS} />
+          {filtered && (
+            <button type="button" onClick={clearFilters} className="px-2 font-semibold text-cyan-deep underline underline-offset-2">
+              Clear
+            </button>
+          )}
+        </div>
+        <div className="mb-8 flex flex-wrap items-center justify-between gap-2 text-[.95rem] text-muted">
+          <span aria-live="polite">
+            Showing {visible.length} of {products.length} units
+          </span>
+          <span>
             Not sure which size?{' '}
             <Link to="/sizing" className="font-semibold text-cyan-deep underline underline-offset-2">
               Try the size calculator
             </Link>
-          </p>
+          </span>
         </div>
 
         {visible.length === 0 ? (
           <p className="rounded-3xl border border-dashed border-line p-10 text-center text-muted">
             No units match those filters.{' '}
-            <button type="button" className="font-semibold text-cyan-deep underline" onClick={() => (setBrand('all'), setSize('all'))}>
+            <button type="button" className="font-semibold text-cyan-deep underline" onClick={clearFilters}>
               Clear filters
             </button>
           </p>
@@ -122,7 +118,7 @@ export default function ShopSection() {
                 qty={cart.items[p.id] || 0}
                 onAdd={() => cart.add(p.id)}
                 onSetQty={(q) => cart.setQty(p.id, q)}
-                delay={i * 0.08}
+                delay={(i % 4) * 0.08}
               />
             ))}
           </div>
@@ -140,7 +136,7 @@ export default function ShopSection() {
                 <Reveal
                   as="article"
                   key={s.id}
-                  delay={i * 0.06}
+                  delay={(i % 3) * 0.06}
                   className="flex flex-col rounded-[24px] border border-line bg-surface p-6"
                 >
                   <h3 className="text-[1.3rem]">{s.name}</h3>
@@ -174,7 +170,7 @@ export default function ShopSection() {
           className="fixed bottom-5 right-5 z-40 flex items-center gap-3 rounded-full bg-ink py-3 pl-5 pr-4 font-semibold text-bg shadow-[0_18px_40px_-12px_rgba(11,37,51,.6)] transition hover:-translate-y-0.5"
         >
           <CartIcon />
-          <span className="hidden sm:inline">{cart.count > 0 ? formatPrice(cart.subtotal) : 'Cart'}</span>
+          <span className="hidden whitespace-nowrap sm:inline">{cart.count > 0 ? formatPrice(cart.subtotal) : 'Cart'}</span>
           <span
             className={`grid h-7 min-w-7 place-items-center rounded-full bg-cyan px-1.5 text-[.85rem] font-bold text-navy transition-transform duration-200 ${
               bump ? 'scale-125' : 'scale-100'
