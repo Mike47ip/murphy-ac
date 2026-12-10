@@ -1,8 +1,9 @@
-// src/components/layout/Navbar.jsx  [MODIFIED: no wrapping, tighter mobile spacing, Free quote moves into the menu on very small screens]
+// src/components/layout/Navbar.jsx  [MODIFIED: WhatsApp icon in the header and mobile menu, hamburger now below lg]
 import { useEffect, useState } from 'react'
 import { NavLink, useLocation } from 'react-router-dom'
 import Logo from '../ui/Logo.jsx'
 import Button from '../ui/Button.jsx'
+import WhatsAppIcon from '../ui/WhatsAppIcon.jsx'
 import { navLinks, site } from '../../data/site.js'
 
 export default function Navbar() {
@@ -33,7 +34,7 @@ export default function Navbar() {
       <div className="wrap flex h-[72px] items-center justify-between gap-3">
         <Logo />
 
-        <nav aria-label="Main" className="hidden gap-8 md:flex">
+        <nav aria-label="Main" className="hidden gap-8 lg:flex">
           {navLinks.map((l) => (
             <NavLink
               key={l.to}
@@ -57,8 +58,18 @@ export default function Navbar() {
         </nav>
 
         <div className="flex shrink-0 items-center gap-2 sm:gap-4">
-          <a href={site.phoneHref} className="hidden text-[.98rem] font-semibold lg:block">
+          <a href={site.phoneHref} className="hidden text-[.98rem] font-semibold xl:block">
             {site.phone}
+          </a>
+          <a
+            href={site.whatsappHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Chat with us on WhatsApp"
+            title="Chat on WhatsApp"
+            className="hidden h-10 w-10 shrink-0 place-items-center rounded-full bg-[#25D366] text-white shadow-[0_8px_20px_-8px_rgba(37,211,102,.8)] transition hover:-translate-y-0.5 hover:scale-105 sm:grid"
+          >
+            <WhatsAppIcon className="h-[22px] w-[22px]" />
           </a>
           <Button
             to="/contact"
@@ -71,7 +82,7 @@ export default function Navbar() {
             aria-label={open ? 'Close menu' : 'Open menu'}
             aria-expanded={open}
             onClick={() => setOpen((v) => !v)}
-            className="grid h-10 w-10 shrink-0 place-items-center rounded-full md:hidden"
+            className="grid h-10 w-10 shrink-0 place-items-center rounded-full lg:hidden"
           >
             <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
               {open ? <path d="M6 6l12 12M18 6L6 18" /> : <path d="M4 8h16M4 16h16" />}
@@ -81,7 +92,7 @@ export default function Navbar() {
       </div>
 
       {open && (
-        <nav aria-label="Mobile" className="wrap grid gap-1 pb-6 md:hidden">
+        <nav aria-label="Mobile" className="wrap grid gap-1 pb-6 lg:hidden">
           {navLinks.map((l) => (
             <NavLink
               key={l.to}
@@ -95,6 +106,17 @@ export default function Navbar() {
           ))}
           <a href={site.phoneHref} className="px-3 py-3 font-semibold">
             Call {site.phone}
+          </a>
+          <a
+            href={site.whatsappHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex items-center gap-2.5 px-3 py-3 font-semibold sm:hidden"
+          >
+            <span className="grid h-8 w-8 place-items-center rounded-full bg-[#25D366] text-white">
+              <WhatsAppIcon className="h-[18px] w-[18px]" />
+            </span>
+            Chat on WhatsApp
           </a>
           <Button to="/contact" className="mt-2 whitespace-nowrap min-[360px]:hidden">
             Free quote
